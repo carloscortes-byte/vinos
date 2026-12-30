@@ -1,0 +1,23 @@
+BUSCADOR DE VINOS - VERSIÓN GRATUITA
+
+Página web sin servidor, sin claves y sin cuentas. No cobra nada a nadie.
+
+PONERLA EN INTERNET CON GITHUB PAGES (gratis, desde un ordenador)
+1. Descomprime el archivo zip.
+2. Entra en https://github.com y crea una cuenta gratuita.
+3. Pulsa "+" y "New repository". Ponle un nombre, por ejemplo "vinos",
+   déjalo en "Public" y pulsa "Create repository".
+4. Pulsa "uploading an existing file". Arrastra TODO lo que hay dentro de
+   la carpeta "buscador-de-vinos" (también la carpeta "ocr") y pulsa
+   "Commit changes".
+5. Ve a "Settings" > "Pages". En "Branch" elige "main" y pulsa "Save".
+6. En unos minutos tu app estará en:
+   https://TU-USUARIO.github.io/vinos/
+
+Ese es el enlace que compartes. "Public" hace público el código de la app,
+no los vinos: las notas y las fotos se quedan en el dispositivo de cada uno.
+
+NOTA: no funciona abriendo index.html con doble clic. Tiene que estar en internet.
+
+Lectura de etiquetas: Tesseract.js (licencia Apache 2.0, en ocr/LICENSE.txt).
+Tipografías: licencia en fuentes-licencia.txt.
