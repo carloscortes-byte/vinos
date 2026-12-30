@@ -31,7 +31,7 @@ function draw(){
  <p class="note">Cada botón abre la búsqueda ya hecha en esa página. Puede que alguna añada no exista o no esté a la venta.</p>`}
 function past(){$('past').hidden=!hist.length;$('hist').innerHTML=hist.map((h,i)=>`<li><button type="button" data-h="${i}">${esc(h.q)}<small>${esc([h.y,h.c].filter(Boolean).join(' · '))}</small></button></li>`).join('')}
 // Lectura de la etiqueta en el propio dispositivo: la foto no se envía a ningún sitio
-const OCR=new URL('ocr/',document.baseURI).href;let engine=null;
+const OCR=new URL('./',document.baseURI).href;let engine=null;
 const script=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>{e.remove();no(Error('red'))};document.head.append(e)});
 const reader=()=>engine??=(async()=>{if(!window.Tesseract)await script(OCR+'tesseract.min.js');const w=await Tesseract.createWorker('spa',1,{workerPath:OCR+'worker.min.js',corePath:OCR.slice(0,-1),langPath:OCR.slice(0,-1),workerBlobURL:false,errorHandler(){}});await w.setParameters({tessedit_pageseg_mode:'11'});return w})().catch(e=>{engine=null;throw e});
 async function gray(f){const b=await createImageBitmap(f),k=1500/Math.max(b.width,b.height),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,c.width,c.height);b.close();
