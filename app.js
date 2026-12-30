@@ -6,7 +6,7 @@ $('c').innerHTML=Object.keys(lands).map(l=>`<option>${l}</option>`).join('');$('
 $('ex').innerHTML=['Marqués de Riscal Reserva','Viña Ardanza Reserva','Catena Malbec','Casillero del Diablo Cabernet Sauvignon'].map(n=>`<button type="button" data-ex="${esc(n)}">${esc(n)}</button>`).join('');
 let hist=store.get(KEY,[]),cur=null,year='',older=false,job=0;
 hist=Array.isArray(hist)?hist.filter(x=>x&&typeof x.q==='string'):[];
-const say=(t,sub='',btns='')=>{$('status').hidden=!t;$('status').innerHTML=t?`<b>${esc(t)}</b><span>${esc(sub)}</span><div>${btns}</div>`:''};
+const say=(t,sub='',btns='')=>{$('status').hidden=!t;$('status').innerHTML=t?`<b>${esc(t)}</b><span>${esc(sub)}</span><div>${btns}</div>`:'';if(t)$('status').scrollIntoView({block:'nearest'})};
 // Búsqueda por características
 const TYPES=['Tinto','Blanco','Rosado','Espumoso','Dulce','Generoso'],AGING=['Joven','Roble','Crianza','Reserva','Gran Reserva'];
 const RED=['Tempranillo','Garnacha','Monastrell','Mencía','Bobal','Graciano','Cariñena','Cabernet Sauvignon','Merlot','Syrah','Pinot Noir','Malbec','Carmenere','Nebbiolo','Sangiovese'],WHITE=['Albariño','Verdejo','Godello','Viura','Garnacha Blanca','Treixadura','Xarel·lo','Macabeo','Palomino','Pedro Ximénez','Moscatel','Chardonnay','Sauvignon Blanc','Riesling','Gewürztraminer'];
@@ -21,7 +21,7 @@ const listed=(q,y,c,t)=>{hist=[{q,y,c,t,at:Date.now()},...hist.filter(h=>h.q.toL
 function explore(){
  const t={type:$('kt').value,zone:$('kz').value,grape:$('ku').value,aging:$('kc').value,parker:$('kp').value},q=[t.type,t.zone,t.grape,t.aging,t.parker&&'Parker '+t.parker+(t.parker==='100'?'':' o más')].filter(Boolean).join(' · '),c=$('c').value;
  if(!q)return say('Elige al menos una característica','Por ejemplo, el tipo o la zona.');
- job++;$('photo').disabled=false;cur={q,c,t};year='';older=false;say('');$('shot').removeAttribute('href');listed(q,'',c,t);draw();past();$('res').scrollIntoView({block:'start'})}
+ job++;$('photo').disabled=false;cur={q,c,t};year='';older=false;say('');listed(q,'',c,t);draw();past();$('res').scrollIntoView({block:'start'})}
 function ideas(t,y,c){const words=[t.type&&'vino '+t.type.toLowerCase(),t.grape,t.zone,t.aging].filter(Boolean).join(' '),n=(t.type?'':'vino ')+words+(y?' '+y:''),name=[t.zone,t.grape,t.aging].filter(Boolean).join(' '),p=Number(t.parker),nums=p?Array.from({length:101-p},(_,i)=>p+i):[],no=p?'. Aquí no se aplica la puntuación Parker':'',g='https://www.google.com/search?hl=es&gl='+(lands[c]||'es');return[
  ['Google Shopping','Vinos con precio y tiendas con entrega en '+c,g+'&udm=28&q='+enc(n+(p?` ${p} puntos Parker`:''))],
  p?['Google','Vinos con '+(p<100?p+' puntos Parker o más':'100 puntos Parker'),g+'&q='+enc(`${n} ${p<100?'('+nums.join(' OR ')+')':100} puntos Parker`)]:['Google','Listas y recomendaciones de este tipo de vino',g+'&q='+enc('mejor '+n+' recomendado')],
@@ -40,13 +40,12 @@ function links(q,y,c){const n=q+(y?' '+y:''),g='https://www.google.com/search?hl
  ['Vivino','Puntuaciones, opiniones y precios','https://www.vivino.com/search/wines?q='+enc(n)],
  ['Google','Ficha del vino: bodega, uvas y calidad de la añada',g+'&q='+enc(n+' vino añada ficha de cata')]]}
 function draw(){
- $('start').hidden=!!cur;if(!cur)return $('res').innerHTML='';
+ $('start').hidden=!!cur;document.body.classList.toggle('has',!!cur);if(!cur)return $('res').innerHTML='';
  const{q,c,t}=cur,now=new Date().getFullYear(),ys=Array.from({length:older?40:12},(_,i)=>String(now-1-i));if(year&&!ys.includes(year))ys.push(year);
- $('tag').textContent=q+(year?' '+year:'');
- $('res').innerHTML=`<div class="top"><div><h2>${esc(q)}${year?' '+esc(year):''}</h2>${t?'':'<p style="margin-top:16px"><button type="button" data-tasted>Anotar como probado</button></p>'}</div></div>
+ $('res').innerHTML=`<div class="top"><div><h2>${esc(q)}${year?' '+esc(year):''}</h2></div>${t?'':'<button type="button" data-tasted>Anotar como probado</button>'}</div>
  <h3>${t?'Añada (opcional)':'Elige la añada'}</h3><div class="years"><button type="button" data-y="" aria-pressed="${!year}">Todas</button>${ys.sort((a,b)=>b-a).map(v=>`<button type="button" data-y="${v}" aria-pressed="${year===v}">${v}</button>`).join('')}${older?'':'<button type="button" data-old>Más antiguas</button>'}</div>
  <h3>${t?'Ver vinos y precios':'Ver precios y dónde comprarlo'}</h3>
- <ul>${(t?ideas(t,year,c):links(q,year,c)).map(([n,d,u])=>`<li class="offer"><div><b>${n}</b><small>${esc(d)}</small></div><a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir ${n}">Abrir</a></li>`).join('')}</ul>
+ <ul class="shops">${(t?ideas(t,year,c):links(q,year,c)).map(([n,d,u])=>`<li class="offer"><div><b>${n}</b><small>${esc(d)}</small></div><a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir ${n}">Abrir</a></li>`).join('')}</ul>
  <p class="note">Cada botón abre la búsqueda ya hecha en esa página. ${t?.parker?'Las puntuaciones Parker dependen de lo que publique cada tienda: compruébalas antes de comprar. ':''}${t?'Cuando encuentres uno que te guste, búscalo por nombre para comparar su precio.':'Puede que alguna añada no exista o no esté a la venta.'}</p>`}
 function past(){$('past').hidden=!hist.length;$('hist').innerHTML=hist.map((h,i)=>`<li><button type="button" data-h="${i}">${esc(h.q)}<small>${esc([h.y,h.c].filter(Boolean).join(' · '))}</small></button></li>`).join('')}
 // Lectura de la etiqueta en el propio dispositivo: la foto no se envía a ningún sitio
@@ -70,7 +69,7 @@ async function scan(file){
  const me=++job,j=view()==='j';$('photo').disabled=true;const stop=()=>me!==job;
  say('Leyendo la etiqueta','La primera vez se descarga el lector (unos 6 MB) y tarda un poco más.','<button type="button" data-stop>Cancelar</button>');
  try{let c;try{c=await gray(file)}catch{if(!stop())say('No se pudo abrir esa foto','Prueba con otra en JPG o PNG.');return}
-  const u=await shrink(file).then(b=>URL.createObjectURL(b));if(stop())return URL.revokeObjectURL(u);if(!j){const old=$('shot').getAttribute('href');$('shot').setAttribute('href',u);if(old)URL.revokeObjectURL(old)}else URL.revokeObjectURL(u);
+  if(stop())return;
   const w=await reader();if(stop())return;const r=await w.recognize(c,{},{blocks:true,text:false});if(stop())return;
   const g=guess(r.data.blocks);read=g.lines;if(j&&assets&&!pic&&!keep&&!$('tf').hidden)attach(file);
   if(!read.length){scanned={f:file,q:''};return say('No he podido leer la etiqueta','Acércate, con luz y sin reflejos, o escribe el nombre.')}
@@ -86,6 +85,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if('find'in s)find();
  else if('line'in s){const x=read[s.line],j=view()==='j';x.on=!x.on;b.setAttribute('aria-pressed',x.on);$(j?'tn':'q').value=joined();if(scanned)scanned.q=joined()}
  else if('ex'in s){$('q').value=s.ex;$('y').value='';find()}
+ else if('zone'in s){const[z,t,g]=s.zone.split('|');$('kt').value=t;grapes();$('kz').value=z;$('ku').value=g;$('kc').value=$('kp').value='';setMode('t');explore()}
  else if('old'in s){older=true;draw()}
  else if('mode'in s){setMode(s.mode);say('')}
  else if('y'in s){year=s.y;if(!cur.t)$('y').value=s.y;draw()}
@@ -108,17 +108,17 @@ $('rate').innerHTML=[1,2,3,4,5].map(n=>`<label><input type="radio" name="tr" id=
 const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
 const day=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}):''};
 const view=()=>location.hash==='#probados'?'j':'s';
-function show(){const j=view()==='j';$('hj').hidden=$('vj').hidden=!j;$('hs').hidden=$('vs').hidden=j;$('n1').toggleAttribute('aria-current',!j);$('n2').toggleAttribute('aria-current',j)}
+function show(){const j=view()==='j';$('hj').hidden=$('vj').hidden=!j;$('hs').hidden=$('vs').hidden=$('bg1').hidden=j;$('bg2').hidden=!j;$('n1').toggleAttribute('aria-current',!j);$('n2').toggleAttribute('aria-current',j)}
 const draft=()=>({name:$('tn').value,year:$('ty').value,date:$('td').value,rating:Number(document.querySelector('[name=tr]:checked')?.value)||0,place:$('tp').value,notes:$('to').value});
 function open(t={},id=null){edit=id;turn++;drop();keep=t.photo||'';$('tn').value=t.name||'';$('ty').value=t.year||'';$('td').value=t.date??today();$('tp').value=t.place||'';$('to').value=t.notes||'';document.querySelectorAll('[name=tr]').forEach(x=>x.checked=+x.value===+t.rating);$('tf').hidden=false;pics();journal()}
 function close(){$('tf').hidden=true;$('tf').reset();edit=null;turn++;drop();keep='';journal()}
 function note(t,f){location.hash='probados';show();if(ro)return say('No puedes guardar vinos',RO);say('');open(t);if(f&&assets)attach(f);$('tf').scrollIntoView({block:'start'});$(t.name?'to':'tn').focus({preventScroll:true})}
 function journal(){
  $('add').hidden=ro;
- $('tools').hidden=!tastes.length;
+ $('tools').hidden=!tastes.length;const rs=tastes.filter(t=>t.rating);$('stat').textContent=tastes.length?`${tastes.length} ${tastes.length===1?'vino':'vinos'}${rs.length?`, ${(rs.reduce((a,t)=>a+t.rating,0)/rs.length).toLocaleString('es',{maximumFractionDigits:1})} de media sobre 5`:''}`:'Tu cuaderno de catas, guardado en este dispositivo.';
  const q=$('tq').value.trim().toLocaleLowerCase('es'),by=$('ts').value,recent=(a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0);
  const l=tastes.filter(t=>!q||[t.name,t.year,t.place,t.notes].join(' ').toLocaleLowerCase('es').includes(q)).sort(by==='n'?(a,b)=>String(a.name).localeCompare(String(b.name),'es'):by==='r'?(a,b)=>(b.rating||0)-(a.rating||0)||recent(a,b):recent);
- $('tl').innerHTML=why?`<li>${esc(why)}</li>`:!loaded?'<li>Cargando tus vinos…</li>':!tastes.length?($('tf').hidden?`<li><h2>${ro?'No puedes guardar vinos':'Aún no has anotado ningún vino'}</h2><p class="sum">${ro?RO:'Pulsa «Añadir vino», o busca uno y elige «Anotar como probado».'}</p></li>`:''):l.map(t=>`<li class="t"><div>${isId(t.photo)?`<button type="button" class="pic" data-big="${esc(t.photo)}" aria-label="Ampliar foto de ${esc(t.name)}"><img src="${esc(src(t.photo))}" alt="" loading="lazy"></button>`:''}<div class="score">${t.rating?esc(t.rating)+'<small>/5</small>':'<small>Sin puntuar</small>'}</div></div><div><h3>${esc(t.name)}${t.year?' '+esc(t.year):''}</h3><p class="meta">${esc([day(t.date),t.place].filter(Boolean).join(' · '))}</p>${t.notes?`<p>${esc(t.notes)}</p>`:''}<div class="row">${ro?'':`<button type="button" data-edit="${esc(t.id)}">Editar</button>`}<button type="button" data-price="${esc(t.id)}">Ver precios</button>${ro?'':`<button type="button" data-del="${esc(t.id)}">Eliminar</button>`}</div></div></li>`).join('')||'<li class="sum">Ninguna nota coincide con tu búsqueda.</li>'}
+ $('tl').innerHTML=why?`<li>${esc(why)}</li>`:!loaded?'<li>Cargando tus vinos…</li>':!tastes.length?($('tf').hidden?`<li><h2>${ro?'No puedes guardar vinos':'Aún no has anotado ningún vino'}</h2><p class="sum">${ro?RO:'Pulsa «Añadir vino», o busca uno y elige «Anotar como probado».'}</p></li>`:''):l.map(t=>`<li class="t">${isId(t.photo)?`<button type="button" class="pic" data-big="${esc(t.photo)}" aria-label="Ampliar foto de ${esc(t.name)}"><img src="${esc(src(t.photo))}" alt="" loading="lazy"></button>`:''}<div><div class="score">${t.rating?esc(t.rating)+'<small>/5</small>':'<small>Sin puntuar</small>'}</div><h3>${esc(t.name)}${t.year?' '+esc(t.year):''}</h3><p class="meta">${esc([day(t.date),t.place].filter(Boolean).join(' · '))}</p>${t.notes?`<p>${esc(t.notes)}</p>`:''}<div class="row">${ro?'':`<button type="button" data-edit="${esc(t.id)}">Editar</button>`}<button type="button" data-price="${esc(t.id)}">Ver precios</button>${ro?'':`<button type="button" data-del="${esc(t.id)}">Eliminar</button>`}</div></div></li>`).join('')||'<li class="sum">Ninguna nota coincide con tu búsqueda.</li>'}
 const saveErr=e=>say('No se pudo guardar',e?.code==='invalid_argument'?'Es posible que no tengas permiso para guardar. '+RO:e?.code==='quota_exceeded'?'La app no tiene más espacio.':'Puede que no quede espacio en el dispositivo. Lo que has escrito sigue aquí.');
 $('tf').addEventListener('submit',async e=>{e.preventDefault();const t=draft();t.name=t.name.trim();if(!t.name)return;if(!col)return say('Tus vinos no están disponibles ahora',why||'Espera unos segundos y vuelve a guardar.');
  const old=tastes.find(x=>x.id===edit),id=edit||crypto.randomUUID();$('tsave').disabled=true;$('tsave').textContent='Guardando…';const was=old?.photo||'',p=pic,k=keep;

@@ -1,87 +1,78 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Buscador de vinos</title>
-<meta name="description" content="Busca un vino por su nombre o con una foto de la etiqueta, compara precios y guarda los que has probado.">
+<meta name="description" content="Busca un vino por su nombre, por sus características o con una foto de la etiqueta, compara precios y guarda los que has probado.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' data:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
-<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="apple-mobile-web-app-title" content="Vinos"><meta name="theme-color" content="#5a0f24">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="apple-mobile-web-app-title" content="Vinos"><meta name="theme-color" content="#1b0f09">
 <style>
 @font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}@font-face{font-family:"Bodoni Moda";src:url(bodoni.woff2) format("woff2");font-weight:400 900;font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#170a0e);--ink:light-dark(#23090f,#f8e9ea);--soft:light-dark(#70535a,#c6a5ab);--line:light-dark(#e6d5d8,#472730);--tint:light-dark(#f9ecee,#2a131a);--wine:#5a0f24;--act:light-dark(#8d1537,#ff9db1);--on:light-dark(#fff,#2a0711)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,5.5vw,50px)}h2{font-size:clamp(27px,4vw,40px)}h3{margin:0 0 12px;font-size:19px}p{margin:0}
-.in{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
-header{background:var(--wine);color:#fff;overflow:hidden}
-#hs:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:36px;align-items:end}
-.ask{padding-block:clamp(26px,5vw,56px)}
-form{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px}
-label{display:block;font-size:14px;font-weight:600}
-input,select{width:100%;height:48px;margin-top:4px;padding:0 12px;border:0;border-radius:6px;background:#fff;color:#23090f;font:16px Figtree,system-ui,sans-serif;color-scheme:light}
-.wide{grid-column:1/-1}
-button,.btn{min-height:46px;padding:9px 16px;border:0;border-radius:6px;font:600 16px Figtree,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--tint);color:var(--ink)}
-.go{background:#ffb3a7;color:#3d0615}.acts .scan{width:100%;height:100%;background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #ffffff99}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button:disabled{opacity:.55;cursor:default}
-:focus-visible{outline:3px solid #e8798c;outline-offset:2px}
-#photo{position:absolute;opacity:0;width:1px;height:1px}#photo:focus-visible+label{outline:3px solid #ffb3a7;outline-offset:2px}
-.bottle{align-self:end;height:350px;width:210px;display:block}
-main{padding-block:28px 56px}
-#status{background:var(--tint);border-radius:8px;padding:16px;margin-bottom:24px}
-#status button{background:var(--bg);margin:10px 8px 0 0}
-#status b{display:block}
-.meta{color:var(--soft);margin-top:6px}.sum{margin-top:12px;max-width:68ch}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-bottom:28px}
-.low{text-align:right}.low strong{display:block;font:600 clamp(32px,5vw,46px)/1.1 "Bodoni Moda",Didot,serif;color:var(--act)}.low span{font-size:14px;color:var(--soft)}
-.years{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
-.years button{flex-direction:column;gap:0;align-items:flex-start;line-height:1.3}.years small{font-weight:400;font-size:13px}
-.years [aria-pressed=true]{background:var(--act);color:var(--on)}
-.bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}.bar h3{margin:0}
-.bar select{width:auto;margin:0;background:var(--tint);color:var(--ink);color-scheme:inherit}
-ul{list-style:none;margin:0;padding:0}
-.offer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:18px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}
-.offer b{font-size:17px}.offer small{display:block;color:var(--soft);font-size:14px}
-.price{font-weight:700;font-size:20px;text-align:right;white-space:nowrap}.price small{font-weight:400}
-.offer a{background:var(--act);color:var(--on);text-decoration:none}
-.offer{grid-template-columns:minmax(0,1fr) auto}.offer .btn{min-width:150px}.years [data-line]{display:block;text-align:left}#status .main{background:var(--act)}#status .years{margin:10px 0 0}#status .years button{margin:0;min-height:44px}#status .years [aria-pressed=true]{background:var(--act)}
-.mode{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.mode button{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #ffffff80}.mode [aria-pressed=true]{background:#fff;color:#5a0f24}.mode+form{margin-top:16px}.traits{display:grid;grid-template-columns:1fr 1fr;gap:10px}.go:only-child,.acts:has(#ph[hidden]) .go{grid-column:1/-1}
-.note{font-size:14px;color:var(--soft);margin-top:16px;max-width:75ch}
-details{margin-top:14px;font-size:14px}summary{cursor:pointer;min-height:32px}details a{color:var(--act);overflow-wrap:anywhere}
-#past{margin-top:40px}#past ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
-#past li button{width:100%;height:100%;flex-direction:column;align-items:flex-start;gap:0;text-align:left}#past small{font-weight:400;color:var(--soft)}
-@media(max-width:640px){#hs:not([hidden]){grid-template-columns:minmax(0,1fr)}.bottle{display:none}.top{grid-template-columns:minmax(0,1fr)}.low{text-align:left}.offer{grid-template-columns:minmax(0,1fr) auto;gap:10px}.offer a{grid-column:1/-1}}
-nav{display:flex;gap:26px;padding-top:12px}nav a{color:#fff;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;border-bottom:3px solid transparent}nav a[aria-current]{border-color:#ffb3a7}
-.jh{padding-block:26px 34px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
-#tf{margin:0 0 32px;background:var(--tint);border-radius:8px;padding:20px;grid-template-columns:minmax(0,1fr) 110px 170px;gap:14px}
-#tf input,#tf textarea,#tools input,#tools select{background:var(--bg);color:var(--ink);color-scheme:inherit;box-shadow:inset 0 0 0 1px var(--line)}
-textarea{width:100%;min-height:130px;margin-top:4px;padding:11px 12px;border:0;border-radius:6px;font:16px/1.5 Figtree,system-ui,sans-serif;resize:vertical}
-fieldset{border:0;margin:0;padding:0}legend{font-size:14px;font-weight:600;padding:0;margin-bottom:4px}.rate{display:flex;gap:6px}
-.rate label{position:relative}.rate input{position:absolute;inset:0;opacity:0;height:100%;margin:0}.rate span{display:grid;place-items:center;width:46px;height:46px;border-radius:6px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font-size:16px}
-.rate :checked+span{background:var(--act);color:var(--on)}.rate :focus-visible+span{outline:3px solid #e8798c;outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.main{background:var(--act);color:var(--on)}#tf .plain{background:var(--bg)}
-#tools{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:12px;margin-bottom:8px}
-.t{display:grid;grid-template-columns:112px minmax(0,1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
-.score{font:600 44px/1 "Bodoni Moda",Didot,serif;color:var(--act)}.score small{font:400 14px Figtree,sans-serif;color:var(--soft)}
-.t h3{margin:0;font-size:20px;overflow-wrap:anywhere}.t p{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch;margin:8px 0 14px}.t p.meta{margin:2px 0 0;font-size:14px}.t .row{margin-top:12px}
-@media(max-width:640px){#tf{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:16px}#tf .n,#tf .row,#tf fieldset{grid-column:1/-1}#tools{grid-template-columns:minmax(0,1fr)}.t{grid-template-columns:84px minmax(0,1fr);gap:14px}.score{font-size:36px}}
-.pic{display:block;width:100%;min-height:0;padding:0;aspect-ratio:3/4;overflow:hidden;margin-bottom:10px}.pic img{display:block;width:100%;height:100%;object-fit:cover}
-#pv{display:block;height:150px;max-width:100%;border-radius:6px;margin-bottom:10px}
-.up{position:absolute;opacity:0;width:1px;height:1px}.up:focus-visible+label{outline:3px solid #e8798c;outline-offset:2px}
-dialog{border:0;padding:0;background:#170a0e;color:#fff;border-radius:8px;max-width:94vw;max-height:94vh}dialog::backdrop{background:#170a0ed9}dialog img{display:block;max-width:94vw;max-height:80vh;margin:auto}dialog button{width:100%;border-radius:0;background:#5a0f24;color:#fff}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#150d09);--ink:light-dark(#24150e,#f6ebe2);--soft:light-dark(#6f5a4e,#c4ab9b);--line:light-dark(#e8ddd4,#3b2a20);--tint:light-dark(#f6efe9,#231710);--card:light-dark(#fff,#1d130d);--act:light-dark(#7a1230,#f0a35a);--on:light-dark(#fff,#24120a);--night:#1b0f09;--gold:#f0b563;--lift:0 1px 2px #2412090f,0 14px 34px -14px #24120940}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+h1,h2{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:600;line-height:1.06;margin:0;text-wrap:balance;overflow-wrap:anywhere}h1{font-size:clamp(38px,6.2vw,72px);letter-spacing:-.01em}h2{font-size:clamp(28px,4vw,44px)}h3{margin:0 0 14px;font-size:20px;line-height:1.3}p{margin:0}ul{list-style:none;margin:0;padding:0}
+.in{width:100%;max-width:1200px;margin-inline:auto;padding-inline:max(16px,4vw)}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+input,select,textarea{width:100%;height:50px;margin-top:5px;padding:0 13px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:16px Figtree,system-ui,sans-serif}textarea{height:auto;min-height:130px;padding-block:12px;line-height:1.5;resize:vertical}
+label,legend{display:block;font-size:14px;font-weight:600}
+button,.btn{min-height:46px;padding:10px 18px;border:0;border-radius:8px;font:600 16px/1.25 Figtree,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--tint);color:var(--ink);text-decoration:none;transition:background-color .15s,box-shadow .15s}
+button:disabled{opacity:.55;cursor:default}:focus-visible,.up:focus-visible+label,#photo:focus-visible+label{outline:3px solid #e2954b;outline-offset:2px}
+.main,.go{background:var(--act);color:var(--on)}@media(hover:hover){button:hover,.btn:hover{box-shadow:inset 0 0 0 99px #a8653a24}}
+#photo,.up{position:absolute;opacity:0;width:1px;height:1px}
+/* portada */
+header{position:relative;background:var(--night);color:#fff;isolation:isolate;overflow:clip}
+#bg2 img{object-position:50% 24%}
+.bgp{position:absolute;inset:0;z-index:-1;overflow:hidden}.bgp img{width:100%;height:100%;object-fit:cover;display:block}#bg1 img{object-position:60% 72%}.bgp::after{content:"";position:absolute;inset:0;background:linear-gradient(#1b0f09b3,#1b0f0926 34%,#1b0f0940 60%,#1b0f09d9)}
+.bar1{display:flex;align-items:center;justify-content:space-between;padding-block:18px}.logo{font:600 25px/1 "Bodoni Moda",Didot,serif;color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center;gap:9px}
+nav{display:flex;gap:28px}nav a{color:#fff;text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;border-bottom:2px solid transparent}nav a[aria-current]{border-color:var(--gold)}nav .ic{display:none}
+#hs{padding-top:clamp(56px,11vh,130px);padding-bottom:36px}#hs h1{max-width:9em;text-shadow:0 2px 30px #1b0f0973}#hs .lead{margin-top:14px;font-size:clamp(17px,1.7vw,20px);max-width:33em;text-shadow:0 1px 14px #1b0f09b3}
+.panel{margin-top:clamp(30px,8vh,96px);background:var(--card);color:var(--ink);border-radius:14px;padding:18px 22px 22px;box-shadow:0 30px 70px -20px #1b0f09b3}
+.mode{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:18px}.mode button{background:none;border-radius:0;padding:6px 0;color:var(--soft);box-shadow:none!important;border-bottom:3px solid transparent;margin-bottom:-1px}.mode [aria-pressed=true]{color:var(--ink);border-color:var(--act)}
+#f{display:grid;grid-template-columns:minmax(0,1fr) 108px 170px auto;gap:12px;align-items:end}.acts{display:flex;gap:10px}.acts .go,.scan{height:50px;padding-inline:20px;white-space:nowrap}.scan{color:var(--ink);background:var(--tint)}
+.traits{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.traits .wide{grid-column:auto}#f:has(#tr:not([hidden])){grid-template-columns:minmax(0,260px) 1fr}#f:has(#tr:not([hidden])) .go{min-width:200px}
+body.has #hs{padding-top:26px}body.has #hs h1{font-size:clamp(28px,3.4vw,42px);max-width:none}body.has #hs .lead{display:none}body.has .panel{margin-top:22px}
+#hj{padding-top:clamp(40px,9vh,110px);padding-bottom:clamp(28px,5vh,54px)}.jh{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:end}#stat{margin-top:10px;font-size:18px;text-shadow:0 1px 12px #1b0f09}#hj .go{background:var(--gold);color:#24120a}
+/* contenido */
+main{padding-block:clamp(30px,5vw,60px) 64px;flex:1}
+#status{background:var(--tint);border-radius:12px;padding:18px 20px;margin-bottom:30px;scroll-margin:90px}#status b{display:block;font-size:18px}#status button{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);margin:12px 8px 0 0}#status .main{background:var(--act);color:var(--on);box-shadow:none}#status .years{margin:12px 0 0}#status .years button{margin:0}#status .years [aria-pressed=true]{background:var(--act);color:var(--on);box-shadow:none}
+.meta,.note{color:var(--soft)}.meta{margin-top:6px}.sum{margin-top:12px;max-width:65ch}.note{font-size:14px;margin-top:18px;max-width:75ch}
+.top{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center;margin-bottom:30px}.top>div:first-child{flex:1 1 420px}
+.years{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:36px}.years [aria-pressed=true]{background:var(--act);color:var(--on)}
+.shops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.offer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;box-shadow:var(--lift);display:flex;gap:18px;align-items:center;justify-content:space-between}.offer b{font:600 23px/1.2 "Bodoni Moda",Didot,serif;display:block}.offer small{display:block;color:var(--soft);font-size:15px;margin-top:4px}.offer .btn{background:var(--act);color:var(--on);flex:none}
+.zones{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-bottom:48px}.zones button{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:3px;height:210px;padding:18px;text-align:left;color:var(--c);background:linear-gradient(light-dark(#f1e8e0,#2c1d14) 72px,var(--w) 72px);position:relative;overflow:hidden;border-radius:12px;isolation:isolate}.zones button::before{content:"";position:absolute;z-index:-1;left:-20%;right:-20%;top:46px;height:52px;border-radius:50%;background:var(--r)}.zones b{font:600 22px/1.12 "Bodoni Moda",Didot,serif}.zones small{font-size:14px;font-weight:500}
+#past{margin-top:44px}#past ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}#past li button{width:100%;height:100%;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;text-align:left}#past small{font-weight:400;font-size:14px;color:var(--soft)}
+/* vinos probados */
+#tf{margin:0 0 36px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--lift);padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 110px 180px;gap:16px}.wide{grid-column:1/-1}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:6px}.rate{display:flex;gap:7px}.rate label{position:relative}.rate input{position:absolute;inset:0;opacity:0;height:100%;margin:0;padding:0}.rate span{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);font-size:16px}.rate :checked+span{background:var(--act);color:var(--on);border-color:transparent}.rate :focus-visible+span{outline:3px solid #e2954b;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#tools{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px;margin-bottom:24px}
+#tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:20px}#tl>li:not(.t){grid-column:1/-1}
+.t{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--lift)}.t>div:last-child{flex:1;padding:20px 20px 18px;display:flex;flex-direction:column}
+.pic{width:170px;flex:none;height:100%;min-height:230px;padding:0;border-radius:0;overflow:hidden}.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.score{font:600 38px/1 "Bodoni Moda",Didot,serif;color:var(--act);margin-bottom:8px}.score small{font:400 14px Figtree,sans-serif;color:var(--soft)}
+.t h3{margin:0;font:600 23px/1.18 "Bodoni Moda",Didot,serif;overflow-wrap:anywhere}.t p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px}.t p.meta{margin-top:5px;font-size:14px}.t .row{margin-top:auto;padding-top:16px;gap:8px}.t .row button{padding-inline:13px;font-size:15px;min-height:44px}
+#pv{display:block;height:170px;max-width:100%;border-radius:8px;margin-bottom:12px}
+dialog{border:0;padding:0;background:var(--night);color:#fff;border-radius:12px;max-width:94vw;max-height:94vh}dialog::backdrop{background:#150d09e0}dialog img{display:block;max-width:94vw;max-height:80vh;margin:auto}dialog button{width:100%;border-radius:0;background:var(--gold);color:#24120a}
+footer{background:var(--night);color:#d9c4b5;font-size:14px;padding-block:28px}footer a{color:#fff}
+@media(max-width:1000px){#f{grid-template-columns:minmax(0,1fr) 108px 170px}.acts{grid-column:1/-1}.acts>*{flex:1}.acts .go,.scan{width:100%}.traits{grid-template-columns:repeat(3,minmax(0,1fr))}#f:has(#tr:not([hidden])){grid-template-columns:minmax(0,1fr)}.zones{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+footer{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+nav{position:fixed;z-index:9;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);gap:0;padding-bottom:env(safe-area-inset-bottom,0px)}nav a{flex:1;flex-direction:column;justify-content:center;gap:3px;height:65px;font-size:13px;color:var(--soft);border:0}nav a[aria-current]{color:var(--act)}nav .ic{display:block}
+.bar1{padding-block:10px}#bg1 img{object-position:60% 60%}.bgp::after{background:linear-gradient(#1b0f09b3,#1b0f0980 26%,#1b0f0926 48%,#1b0f09d9)}#hs{padding-top:34px;padding-bottom:22px}.panel{margin-top:clamp(110px,22vh,210px);padding:12px 16px 18px;border-radius:14px}
+#f{grid-template-columns:minmax(0,1fr) 100px}#lc{grid-column:1/-1}.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.acts:has(#ph[hidden]){grid-template-columns:minmax(0,1fr)}.acts .go,.scan{padding-inline:8px}.scan{gap:7px}.traits{grid-template-columns:repeat(2,minmax(0,1fr))}.traits .wide{grid-column:1/-1}
+.shops{grid-template-columns:minmax(0,1fr);gap:12px}.offer{padding:16px}.offer b{font-size:21px}.zones{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.zones button{height:170px;padding:15px}
+#tf{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:18px 16px}#tf .n{grid-column:1/-1}#tools{grid-template-columns:minmax(0,1fr)}.pic{width:118px}.t>div:last-child{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><nav class="in" aria-label="Apartados"><a href="#buscar" id="n1">Buscar</a><a href="#probados" id="n2">Vinos probados</a></nav><div class="in" id="hs"><div class="ask"><h1>¿Qué vino buscas?</h1>
-<div class="mode" role="group" aria-label="Forma de buscar"><button type="button" data-mode="n" aria-pressed="true">Por nombre</button><button type="button" data-mode="t" aria-pressed="false">Por características</button></div>
-<form id="f"><div class="traits wide" id="tr" hidden><label for="kt">Tipo<select id="kt"></select></label><label for="kc">Crianza<select id="kc"></select></label><label for="kz">Zona<select id="kz"></select></label><label for="ku">Uva<select id="ku"></select></label><label class="wide" for="kp">Puntuación Parker<select id="kp"><option value="">Cualquiera</option><option value="90">90 o más</option><option value="93">93 o más</option><option value="95">95 o más</option><option value="98">98 o más</option><option value="100">100</option></select></label></div><label for="q" id="lq">Nombre del vino<input id="q" autocomplete="off" maxlength="160" placeholder="Bodega y nombre" required></label>
-<label for="y" id="ly">Añada<input id="y" inputmode="numeric" maxlength="4" pattern="(19|20)[0-9]{2}" placeholder="Todas" title="Cuatro cifras, por ejemplo 2019"></label>
-<label class="wide" for="c">Comprar en<select id="c"></select></label>
-<div class="acts wide"><button class="go" id="go">Buscar</button><span id="ph"><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"><label class="btn scan" for="photo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 9h10M7 12h10M7 15h6"/></svg>Foto de etiqueta</label></span></div></form></div>
-<svg class="bottle" viewBox="0 0 210 350" role="img" aria-label="Botella con el vino buscado en la etiqueta"><defs><linearGradient id="g"><stop stop-color="#16251f"/><stop offset=".3" stop-color="#31503f"/><stop offset="1" stop-color="#0c1511"/></linearGradient><clipPath id="k"><rect x="29" y="172" width="152" height="136"/></clipPath></defs>
-<path d="M80 0h50v78c0 30 57 32 57 82v190H23V160c0-50 57-52 57-82z" fill="url(#g)"/><path d="M80 0h50v58H80z" fill="#c33d50"/><path d="M80 0h12v58H80z" fill="#e98290"/><path d="M38 160c0-28 26-38 42-52-8 20-28 28-28 58v184H38z" fill="#fff" opacity=".13"/>
-<rect x="29" y="172" width="152" height="136" fill="#fff"/><rect x="36" y="179" width="138" height="122" fill="none" stroke="#8d1537"/><foreignObject x="40" y="183" width="130" height="114"><div xmlns="http://www.w3.org/1999/xhtml" id="tag" style="height:114px;display:grid;place-content:center;text-align:center;overflow:hidden;color:#5a0f24;font:600 18px/1.15 'Bodoni Moda',Didot,serif">Tu vino</div></foreignObject><image id="shot" x="29" y="172" width="152" height="136" preserveAspectRatio="xMidYMid slice" clip-path="url(#k)"/></svg></div><div class="in" id="hj" hidden><div class="jh"><h1>Vinos probados</h1><button type="button" class="go" data-new id="add">Añadir vino</button></div></div></header>
+<header><picture class="bgp" id="bg1"><source media="(max-width:700px)" srcset="portada-movil.webp"><img src="portada.webp" alt="" fetchpriority="high"></picture><picture class="bgp" id="bg2" hidden><img src="bodega.webp" alt="" loading="lazy"></picture>
+<div class="in bar1"><a class="logo" href="#buscar">Buscador de vinos</a><nav aria-label="Apartados"><a href="#buscar" id="n1"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Buscar</a><a href="#probados" id="n2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10c1 6-1 10-5 10S6 9 7 3zM12 13v8M8 21h8M6.8 7.5h10.4"/></svg>Vinos probados</a></nav></div>
+<div class="in" id="hs"><h1>¿Qué vino buscas?</h1><p class="lead">Encuentra añadas, precios y tiendas, y guarda los vinos que has probado.</p>
+<div class="panel"><div class="mode" role="group" aria-label="Forma de buscar"><button type="button" data-mode="n" aria-pressed="true">Por nombre</button><button type="button" data-mode="t" aria-pressed="false">Por características</button></div>
+<form id="f"><div class="traits wide" id="tr" hidden><label for="kt">Tipo<select id="kt"></select></label><label for="kc">Crianza<select id="kc"></select></label><label for="kz">Zona<select id="kz"></select></label><label for="ku">Uva<select id="ku"></select></label><label class="wide" for="kp">Puntuación Parker<select id="kp"><option value="">Cualquiera</option><option value="90">90 o más</option><option value="93">93 o más</option><option value="95">95 o más</option><option value="98">98 o más</option><option value="100">100</option></select></label></div><label for="q" id="lq">Nombre del vino<input id="q" autocomplete="off" maxlength="160" placeholder="Bodega y nombre" required></label><label for="y" id="ly">Añada<input id="y" inputmode="numeric" maxlength="4" pattern="(19|20)[0-9]{2}" placeholder="Todas" title="Cuatro cifras, por ejemplo 2019"></label><label for="c" id="lc">Comprar en<select id="c"></select></label>
+<div class="acts"><button class="go" id="go"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Buscar</button><span id="ph"><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"><label class="btn scan" for="photo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 9h10M7 12h10M7 15h6"/></svg>Foto de etiqueta</label></span></div></form></div></div>
+<div class="in" id="hj" hidden><div class="jh"><div><h1>Vinos probados</h1><p id="stat"></p></div><button type="button" class="go" data-new id="add">Añadir vino</button></div></div></header>
 <main class="in"><div id="status" role="status" hidden></div><div id="vs"><section id="res"></section>
-<section id="start"><h3>Prueba con uno de estos</h3><div class="years" id="ex"></div></section>
+<section id="start"><h2 style="margin-bottom:22px">Descubre por zona</h2><div class="zones"><button type="button" data-zone="Rioja|Tinto|Tempranillo" style="--w:#6d1228;--r:#8f2440;--c:#fff"><b>Rioja</b><small>Tinto, tempranillo</small></button><button type="button" data-zone="Ribera del Duero|Tinto|Tempranillo" style="--w:#4b0c22;--r:#6c1a37;--c:#fff"><b>Ribera del Duero</b><small>Tinto, tempranillo</small></button><button type="button" data-zone="Priorat|Tinto|Garnacha" style="--w:#8a1c2c;--r:#ab3644;--c:#fff"><b>Priorat</b><small>Tinto, garnacha</small></button><button type="button" data-zone="Rías Baixas|Blanco|Albariño" style="--w:#e9d58a;--r:#f4e6ab;--c:#2c1d08"><b>Rías Baixas</b><small>Blanco, albariño</small></button><button type="button" data-zone="Rueda|Blanco|Verdejo" style="--w:#d8cf7c;--r:#e8e19f;--c:#2c1d08"><b>Rueda</b><small>Blanco, verdejo</small></button><button type="button" data-zone="Jerez|Generoso|Palomino" style="--w:#9a4d14;--r:#bd712e;--c:#fff"><b>Jerez</b><small>Generoso, palomino</small></button></div><h3>O prueba con uno de estos</h3><div class="years" id="ex" style="margin:0"></div></section>
 <section id="past" hidden><h3>Búsquedas anteriores</h3><ul id="hist"></ul></section></div>
 <div id="vj" hidden><form id="tf" hidden><label class="n" for="tn">Vino<input id="tn" maxlength="160" required autocomplete="off"></label><label for="ty">Añada<input id="ty" inputmode="numeric" maxlength="4" pattern="(19|20)[0-9]{2}" title="Cuatro cifras, por ejemplo 2019"></label><label for="td">Fecha<input id="td" type="date"></label>
 <fieldset class="wide"><legend>Puntuación</legend><div class="rate" id="rate"></div></fieldset>
@@ -90,5 +81,6 @@ dialog{border:0;padding:0;background:#170a0e;color:#fff;border-radius:8px;max-wi
 <fieldset class="wide" id="pf" hidden><legend>Foto</legend><img id="pv" alt="Foto elegida" hidden><div class="row"><input class="up" type="file" id="tfile" accept="image/jpeg,image/png,image/webp"><label class="btn plain" for="tfile" id="tfl">Añadir foto</label><button type="button" class="plain" data-nopic id="nopic" hidden>Quitar foto</button></div><p class="note" style="margin-top:8px">La foto se guarda solo en este dispositivo.</p></fieldset>
 <div class="row wide"><button class="main" id="tsave">Guardar</button><button type="button" class="plain" data-close>Cancelar</button><label class="btn plain" for="photo">Leer etiqueta</label></div></form>
 <div id="tools" hidden><label for="tq">Buscar en tus notas<input id="tq" autocomplete="off"></label><label for="ts">Ordenar<select id="ts"><option value="d">Más recientes</option><option value="r">Mejor puntuados</option><option value="n">Nombre, A-Z</option></select></label></div>
-<ul id="tl"></ul><p class="note" style="margin-top:32px">Tus vinos se guardan solo en este dispositivo. Si borras los datos del navegador o cambias de móvil, se pierden: guarda una copia de vez en cuando.</p><div class="row" style="margin-top:12px"><button type="button" id="save">Guardar copia</button><input class="up" type="file" id="load" accept="application/json,.json"><label class="btn" for="load" style="background:var(--tint)">Recuperar copia</label></div></div></main><dialog id="big" aria-label="Foto del vino"><img id="bigi" alt=""><button type="button" data-shut>Cerrar</button></dialog>
-<script src="api.js?v=3"></script><script src="app.js?v=3"></script></body></html>
+<ul id="tl"></ul><p class="note" style="margin-top:32px">Tus vinos se guardan solo en este dispositivo. Si borras los datos del navegador o cambias de móvil, se pierden: guarda una copia de vez en cuando.</p><div class="row" style="margin-top:12px"><button type="button" id="save">Guardar copia</button><input class="up" type="file" id="load" accept="application/json,.json"><label class="btn" for="load" style="background:var(--tint)">Recuperar copia</label></div></div></main>
+<footer><div class="in">Fotografías: <a href="https://commons.wikimedia.org/wiki/File:Vineyard_in_Tuscany.jpg" target="_blank" rel="noopener noreferrer">viñedo</a> de Valeriano Della Longa, <a href="https://creativecommons.org/licenses/by/2.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>, recortada y oscurecida. <a href="https://commons.wikimedia.org/wiki/File:Wine_Cellar_(31618900010).jpg" target="_blank" rel="noopener noreferrer">Bodega</a> de Ian Coates, CC0.</div></footer>
+<dialog id="big" aria-label="Foto del vino"><img id="bigi" alt=""><button type="button" data-shut>Cerrar</button></dialog><script src="api.js?v=4"></script><script src="app.js?v=4"></script></body></html>
